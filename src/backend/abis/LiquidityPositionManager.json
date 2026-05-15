@@ -1,0 +1,644 @@
+[
+  {
+    "type": "constructor",
+    "inputs": [
+      {
+        "name": "perpState_",
+        "type": "address",
+        "internalType": "contract PerpState"
+      },
+      {
+        "name": "oracle_",
+        "type": "address",
+        "internalType": "contract Oracle"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "deposit",
+    "inputs": [
+      {
+        "name": "depositInUsd",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getMacroInfo",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "mc",
+        "type": "tuple",
+        "internalType": "struct MacroComputations",
+        "components": [
+          {
+            "name": "protocolLoseMoney",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "protocolUnrealizedAbsolutePnl",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolRiskIsLong",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "protocolOpenInterestInTokenNetted",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolPotentialOutflow",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolEffectiveLiquidity",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOutflowCoverageRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "borrowingRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "liquidityRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "balancingRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "borrowingRateIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "liquidityIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "balancingRateIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "longMaxOpenInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "shortMaxOpenInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      },
+      {
+        "name": "macros",
+        "type": "tuple",
+        "internalType": "struct Macros",
+        "components": [
+          {
+            "name": "protocolOpenInterestLongInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShortInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestLong",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShort",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolLiquidityAvailable",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "cumulativeBorrowingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulativeBalancingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulaltiveLiquiudityIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      },
+      {
+        "name": "currentUnitPrice",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "readAndupdateMacroFundingRates",
+    "inputs": [
+      {
+        "name": "currentUnitPrice",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "macros",
+        "type": "tuple",
+        "internalType": "struct Macros",
+        "components": [
+          {
+            "name": "protocolOpenInterestLongInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShortInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestLong",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShort",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolLiquidityAvailable",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "cumulativeBorrowingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulativeBalancingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulaltiveLiquiudityIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      },
+      {
+        "name": "macroComputes",
+        "type": "tuple",
+        "internalType": "struct MacroComputations",
+        "components": [
+          {
+            "name": "protocolLoseMoney",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "protocolUnrealizedAbsolutePnl",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolRiskIsLong",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "protocolOpenInterestInTokenNetted",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolPotentialOutflow",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolEffectiveLiquidity",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOutflowCoverageRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "borrowingRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "liquidityRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "balancingRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "borrowingRateIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "liquidityIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "balancingRateIndexDelta",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "longMaxOpenInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "shortMaxOpenInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "updateMacrosOnLiquidityDelta",
+    "inputs": [
+      {
+        "name": "macros",
+        "type": "tuple",
+        "internalType": "struct Macros",
+        "components": [
+          {
+            "name": "protocolOpenInterestLongInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShortInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestLong",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShort",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolLiquidityAvailable",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "cumulativeBorrowingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulativeBalancingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulaltiveLiquiudityIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      },
+      {
+        "name": "deltaPositionInUsd",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "isDepositing",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct Macros",
+        "components": [
+          {
+            "name": "protocolOpenInterestLongInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShortInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestLong",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShort",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolLiquidityAvailable",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "cumulativeBorrowingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulativeBalancingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulaltiveLiquiudityIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "updateUserLiquidityPositionOnLiquidityDelta",
+    "inputs": [
+      {
+        "name": "position",
+        "type": "tuple",
+        "internalType": "struct LiquidityPosition",
+        "components": [
+          {
+            "name": "tokenStaked",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "entryLiquidityRewardIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "accruedReward",
+            "type": "int256",
+            "internalType": "int256"
+          }
+        ]
+      },
+      {
+        "name": "deltaPositionInUsd",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "isDepositing",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "macros",
+        "type": "tuple",
+        "internalType": "struct Macros",
+        "components": [
+          {
+            "name": "protocolOpenInterestLongInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShortInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestLong",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolOpenInterestShort",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "protocolLiquidityAvailable",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "cumulativeBorrowingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulativeBalancingRateIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "cumulaltiveLiquiudityIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct LiquidityPosition",
+        "components": [
+          {
+            "name": "tokenStaked",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "entryLiquidityRewardIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "accruedReward",
+            "type": "int256",
+            "internalType": "int256"
+          }
+        ]
+      },
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "withdraw",
+    "inputs": [
+      {
+        "name": "withdrawInUsd",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "LiquidityDeposited",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "delta",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "updatedTokenStaked",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "LiquidityWithdrawn",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "requested",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "stakeReduced",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "rewardNetted",
+        "type": "int256",
+        "indexed": false,
+        "internalType": "int256"
+      },
+      {
+        "name": "updatedTokenStaked",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  }
+]

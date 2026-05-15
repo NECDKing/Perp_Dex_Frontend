@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* index.css */
+@layer base {
+  :root {
+    --color-bg: #2e3033;
+    --color-text: #e1dede;
+    --color-surface: #0f0f0f;    /* input fields, cards */
+    --color-border: #52525b89;
+    --color-border-width: 2px;
+    --font-family: monospace;
+    --font-weight: 200;
+    --padding: 8px;
+  }
+
+  body, input, nav, button, a {
+    background-color: var(--color-bg);
+    color:var(--color-text);
+    border-color: var(--color-border);
+    font-family: var(--font-family);
+    padding: var(--padding);
+    border-radius: 2px;
+  }
+
+  input, button {
+    border-width: var(--color-border-width);
+  }
+
+  button:hover, a:hover {
+    background-color: #71717a;
+  }
+
+  button:active, a:active {
+    background-color: var(--color-bg);
+  }
+}
