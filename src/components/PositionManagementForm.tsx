@@ -8,7 +8,7 @@ import type { TraderPosition, TraderPositionQueryResponse } from "./ui/TraderPos
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { PRECISION, tradingManager } from "../backend/constants"
 import { position_manager_abi } from "../backend/abis"
-import { useTransaction } from "../contexts/TransactionContext"
+import { useTransaction, parseTransactionError } from "../contexts/TransactionContext"
 import { ensureApproval } from "../backend/utils/ensureApproval"
 
 const GET_USER_ACTIVE_POSITIONS_QUERY =
@@ -17,6 +17,7 @@ const GET_USER_ACTIVE_POSITIONS_QUERY =
     allPositionUpdateds(filter: $filter, orderBy: BLOCK_NUMBER_DESC) {
       nodes {
         user
+        asset
         isLong
         positionInToken
         averagePrice
@@ -57,10 +58,12 @@ const useActiveUserTradingPositions = (address: string, setLatestBlock: (b: numb
         if (nodes.length > 0) setLatestBlock(nodes[0].blockNumber)
     }, [data])
 
-    const seen = new Set<boolean>()
+    // Deduplicate: latest block per (asset, isLong), keep only open positions
+    const seen = new Set<string>()
     return useMemo(() => nodes
         .filter(item => {
-            if (seen.has(item.isLong)) return false; seen.add(item.isLong);
+            const key = `${item.asset.toLowerCase()}-${item.isLong}`
+            if (seen.has(key)) return false; seen.add(key);
             return true
         })
         .filter(item => Number(item.positionInToken) !== 0)
@@ -82,8 +85,8 @@ const useLiquidationWatcher = (address: string | undefined, latestPositionBlock:
     useQuery({
         queryKey: ['liquidationWatch', address],
         queryFn: async () => {
-            const res = await fetchGql(GET_USER_LIQUIDATIONS_QUERY, { user: { equalTo: address?.toLowerCase() } }) as { data: { allLiquidateds: { nodes: { blockNumber: number }[] } } }
-            const latest = res.data.allLiquidateds.nodes[0]
+            const res = await fetchGql(GET_USER_LIQUIDATIONS_QUERY, { user: { equalTo: address?.toLowerCase() } }) as { data: { allPositionCloseSettlementLogs: { nodes: { blockNumber: number }[] } } }
+            const latest = res.data.allPositionCloseSettlementLogs.nodes[0]
             if (latest && latest.blockNumber > latestPositionBlock) {
                 queryClient.invalidateQueries({ queryKey: ['activeUserTradingPositions', address] })
             }
@@ -99,7 +102,7 @@ export const PositionManagementForm = () => {
     const [latestPositionBlock, setLatestPositionBlock] = useState(0)
     const { address, chain } = useAccount()
     const config = useConfig()
-    const { isPending, setPending } = useTransaction()
+    const { isPending, setPending, setError } = useTransaction()
     const { writeContractAsync } = useWriteContract()
     const queryClient = useQueryClient()
     const positionList = useActiveUserTradingPositions(address as string, setLatestPositionBlock)
@@ -107,6 +110,8 @@ export const PositionManagementForm = () => {
 
     const selectedPosition = selected !== null ? positionList.find(p => p.id === selected) : null
     const isLong = selectedPosition?.isLong ?? true
+    // Asset comes from the selected position, not the global toggle
+    const assetAddress = selectedPosition?.asset as `0x${string}` | undefined
 
     const handleSelect = (id: number) => {
         setSelected(selected === id ? null : id)
@@ -117,7 +122,7 @@ export const PositionManagementForm = () => {
     const handleAddMargin = async (amount: string) => {
         const usd = parseFloat(amount)
         const usdContract = BigInt(Math.round(usd * 10 ** PRECISION))
-        if (!usd || !selectedPosition) return
+        if (!usd || !selectedPosition || !assetAddress) return
         setPending(true)
         try {
             const approval = await ensureApproval(config, writeContractAsync, address as `0x${string}`, chain, usd)
@@ -126,12 +131,14 @@ export const PositionManagementForm = () => {
                 abi: position_manager_abi,
                 address: tradingManager as `0x${string}`,
                 functionName: "addMargin",
-                args: [usdContract, isLong],
+                args: [assetAddress, usdContract, isLong],
                 account: address,
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
             await invalidatePositions()
+        } catch (err) {
+            setError(parseTransactionError(err))
         } finally {
             setPending(false)
         }
@@ -139,26 +146,28 @@ export const PositionManagementForm = () => {
 
     const handleWithdrawMargin = async (amount: string) => {
         const usd = parseFloat(amount)
-        if (!usd || !selectedPosition) return
+        if (!usd || !selectedPosition || !assetAddress) return
         setPending(true)
         try {
             const hash = await writeContractAsync({
                 abi: position_manager_abi,
                 address: tradingManager as `0x${string}`,
                 functionName: "withdrawMargin",
-                args: [BigInt(Math.round(usd * 10 ** PRECISION)), isLong],
+                args: [assetAddress, BigInt(Math.round(usd * 10 ** PRECISION)), isLong],
                 account: address,
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
             await invalidatePositions()
+        } catch (err) {
+            setError(parseTransactionError(err))
         } finally {
             setPending(false)
         }
     }
 
     const handleClosePosition = async (amount: string) => {
-        if (!selectedPosition) return
+        if (!selectedPosition || !assetAddress) return
         const usd = parseFloat(amount)
         setPending(true)
         try {
@@ -166,12 +175,14 @@ export const PositionManagementForm = () => {
                 abi: position_manager_abi,
                 address: tradingManager as `0x${string}`,
                 functionName: "closePosition",
-                args: usd ? [isLong, BigInt(Math.round(usd * 10 ** PRECISION))] : [isLong],
+                args: usd ? [assetAddress, isLong, BigInt(Math.round(usd * 10 ** PRECISION))] : [assetAddress, isLong],
                 account: address,
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
             await invalidatePositions()
+        } catch (err) {
+            setError(parseTransactionError(err))
         } finally {
             setPending(false)
         }
@@ -179,10 +190,14 @@ export const PositionManagementForm = () => {
 
     return (
         <div className="flex flex-col w-full gap-4">
-            <div className="flex gap-4">
-                <PositionAction label="Add Margin" onSubmit={handleAddMargin} disabled={isPending || !selectedPosition} />
-                <PositionAction label="Withdraw Margin" onSubmit={handleWithdrawMargin} disabled={isPending || !selectedPosition} />
-                <PositionAction label="Close Position" placeholder="Amount (USD) / empty for full close" onSubmit={handleClosePosition} disabled={isPending || !selectedPosition} />
+            <div className="flex justify-center">
+                <div className="flex flex-col items-center gap-4 p-3 bg-zinc-900 rounded-sm">
+                    <div className="flex gap-4">
+                        <PositionAction label="Add Margin" onSubmit={handleAddMargin} disabled={isPending || !selectedPosition} />
+                        <PositionAction label="Withdraw Margin" onSubmit={handleWithdrawMargin} disabled={isPending || !selectedPosition} />
+                        <PositionAction label="Close Position" placeholder="Amount (USD) / empty for full close" onSubmit={handleClosePosition} disabled={isPending || !selectedPosition} />
+                    </div>
+                </div>
             </div>
             <TraderPositionTable
                 positions={positionList}
