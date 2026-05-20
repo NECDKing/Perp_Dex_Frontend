@@ -1,6 +1,6 @@
 import { Header, MacroStrip } from './components'
 import { HomePage, TradingPage, LiquidityPage, LiquidationPage, RecentLiquidationsPage } from './pages'
-import { TransactionProvider, ProxyProvider } from './contexts'
+import { TransactionProvider, ProxyProvider, AssetProvider } from './contexts'
 import './App.css'
 import '@rainbow-me/rainbowkit/styles.css'
 
@@ -26,6 +26,7 @@ const App = () => (
             overlayBlur: 'small',
           })}
         >
+          <AssetProvider>
           <ProxyProvider>
             <TransactionProvider>
               <Header />
@@ -41,6 +42,7 @@ const App = () => (
               </main>
             </TransactionProvider>
           </ProxyProvider>
+          </AssetProvider>
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>

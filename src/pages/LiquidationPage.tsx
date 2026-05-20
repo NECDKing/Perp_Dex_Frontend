@@ -1,8 +1,9 @@
-import { AtRiskPositionManagementForm, OracleManipulation } from "../components"
+import { AtRiskPositionManagementForm, OracleManipulation, PriceDisplay } from "../components"
 
 export const LiquidationPage = () => (
     <>
         <OracleManipulation />
+        <PriceDisplay />
         <AtRiskPositionManagementForm
             actionSlot={({ onLiquidate, disabled }) => (
                 <div className="flex justify-center">

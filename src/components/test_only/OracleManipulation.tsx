@@ -2,18 +2,22 @@ import { useReadContract, useWriteContract, useAccount, useConfig } from "wagmi"
 import { waitForTransactionReceipt } from "@wagmi/core"
 import { anvil } from "wagmi/chains"
 import { chainlink_abi } from "../../backend/abis"
-import { chainlink, TOKEN_PRECISION } from "../../backend/constants"
+import { priceFeedByAsset, TOKEN_PRECISIONS } from "../../backend/constants"
+import { useAsset } from "../../contexts/AssetContext"
 
-const STEP = BigInt(5 * 10 ** TOKEN_PRECISION)
+
 
 export const OracleManipulation = () => {
     const { writeContractAsync } = useWriteContract()
     const { address } = useAccount()
     const config = useConfig()
+    const { selectedAsset } = useAsset()
+    const priceFeed = priceFeedByAsset[selectedAsset.address.toLowerCase()]
+    const STEP = BigInt(5 * 10 ** TOKEN_PRECISIONS[selectedAsset.symbol])
 
     const { data: currentPrice, refetch } = useReadContract({
         abi: chainlink_abi,
-        address: chainlink as `0x${string}`,
+        address: priceFeed,
         functionName: "latestAnswer",
         chainId: anvil.id,
     })
@@ -22,23 +26,23 @@ export const OracleManipulation = () => {
         const base = typeof currentPrice === "bigint" ? currentPrice : 0n
         const hash = await writeContractAsync({
             abi: chainlink_abi,
-            address: chainlink as `0x${string}`,
+            address: priceFeed,
             functionName: "updateAnswer",
             args: [base + delta],
             account: address,
             chain: anvil,
         })
-        await waitForTransactionReceipt(config, { hash }) 
+        await waitForTransactionReceipt(config, { hash })
         await refetch()
     }
 
     const price = typeof currentPrice === "bigint"
-        ? Number(currentPrice) / 10 ** TOKEN_PRECISION
+        ? Number(currentPrice) / 10 ** TOKEN_PRECISIONS[selectedAsset.symbol]
         : null
 
     return (
         <div className="flex gap-2 items-center">
-            <span className="text-sm">Price: ${price ?? "..."}</span>
+            <span className="text-sm">{selectedAsset.symbol} Price: ${price ?? "..."}</span>
             <button onClick={() => update(STEP)}>+$5</button>
             <button onClick={() => update(-STEP)}>-$5</button>
         </div>

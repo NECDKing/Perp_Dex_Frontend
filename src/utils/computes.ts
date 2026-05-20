@@ -9,26 +9,19 @@ export const computeLiquidationIncentive = (positionInToken: number): number => 
     return Math.min(Math.max(raw, MIN_LIQUIDATION_REWARD), MAX_LIQUIDATION_REWARD)
 }
 
-// Mirrors computePositionLiquidationPrice in PerpMathAndUtil.sol.
-// At open: accruedCharge = 0, pnl = 0, so outflowExcludeLoss = incentive only.
-// maxLossATolerable = margin - incentive (assuming margin > incentive, else 0)
-// priceDelta = maxLossATolerable / positionInToken
-// long: liquidationPrice = averagePrice - priceDelta
-// short: liquidationPrice = averagePrice + priceDelta
-export const computeOpenLiquidationPrice = (
-    positionUsd: number,
+export const computeLiquidationPrice = (
+    positionInToken: number,
     marginUsd: number,
-    currentPrice: number,
+    averagePrice: number,
     isLong: boolean
 ): number | null => {
-    if (positionUsd <= 0 || marginUsd <= 0 || currentPrice <= 0) return null
-    const positionInToken = positionUsd / currentPrice
+    if (positionInToken <= 0 || marginUsd <= 0 || averagePrice <= 0) return null
     const incentive = computeLiquidationIncentive(positionInToken)
     const maxLoss = marginUsd - incentive - RISKY_ADVERSARIAL_PRICE_SHIFT * positionInToken
-    const priceDelta = Math.max(maxLoss / positionInToken, 0)
+    const priceDelta = maxLoss / positionInToken
     if (isLong) {
-        return Math.max(currentPrice - priceDelta, 0)
+        return Math.max(averagePrice - priceDelta, 0)
     } else {
-        return Math.max(currentPrice + priceDelta, 0)
+        return Math.max(averagePrice + priceDelta, 0)
     }
 }

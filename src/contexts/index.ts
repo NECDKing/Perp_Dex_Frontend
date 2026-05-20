@@ -1,3 +1,5 @@
 export { ProxyProvider, useTokenPrice, useMacros, useLiquidations, useAtRisk } from "./ProxyContext"
 export type { Macros, LiquidatedPosition, AtRiskPosition } from "./ProxyContext"
 export { TransactionProvider, useTransaction } from "./TransactionContext"
+export { AssetProvider, useAsset, ASSETS, assetSymbol } from "./AssetContext"
+export type { AssetEntry } from "./AssetContext"

@@ -6,35 +6,61 @@ import { DataTable } from "./ui/DataTable"
 import type { Column } from "./ui/DataTable"
 import { useAtRisk } from "../contexts/ProxyContext"
 import type { AtRiskPosition } from "../contexts/ProxyContext"
-import { useTransaction } from "../contexts/TransactionContext"
+import { useTransaction, parseTransactionError } from "../contexts/TransactionContext"
 import { position_manager_abi } from "../backend/abis"
 import { tradingManager } from "../backend/constants"
+import { assetSymbol } from "../contexts/AssetContext"
 
 const columns: Column<AtRiskPosition>[] = [
     {
         header: "User",
-        width: "20%",
+        width: "12%",
         render: p => <span className="font-mono text-xs">{p.user.slice(0, 6)}…{p.user.slice(-4)}</span>,
     },
     {
+        header: "Asset",
+        width: "8%",
+        render: p => <span className="font-medium">{assetSymbol(p.asset)}</span>,
+    },
+    {
         header: "Dir",
-        width: "10%",
+        width: "6%",
         render: p => <span className={p.isLong ? "text-green-400" : "text-red-400"}>{p.isLong ? "Long" : "Short"}</span>,
     },
     {
-        header: "Size (Token)",
-        width: "15%",
+        header: "Position",
+        width: "10%",
+        render: p => `$${(p.positionInToken * p.averagePrice).toLocaleString()}`,
+    },
+    {
+        header: "Token Amt",
+        width: "10%",
         render: p => p.positionInToken.toLocaleString(),
     },
     {
-        header: "Unrealized PnL",
-        width: "20%",
+        header: "Avg Entry Price",
+        width: "12%",
+        render: p => `$${p.averagePrice.toLocaleString()}`,
+    },
+    {
+        header: "Margin",
+        width: "10%",
+        render: p => `$${p.marginPosted.toLocaleString()}`,
+    },
+    {
+        header: "PnL",
+        width: "10%",
         render: p => <span className={p.pnl >= 0 ? "text-green-400" : "text-red-400"}>${p.pnl.toLocaleString()}</span>,
     },
     {
-        header: "Health Ratio",
-        width: "15%",
-        render: p => <span className="text-yellow-400">{p.healthRatio.toFixed(3)}</span>,
+        header: "Liq. Price",
+        width: "12%",
+        render: p => <span className="text-yellow-400">${p.liquidationPrice.toFixed(2)}</span>,
+    },
+    {
+        header: "Liq. Incentive",
+        width: "10%",
+        render: p => <span className="text-yellow-400">${p.liquidationIncentive.toLocaleString()}</span>,
     },
 ]
 
@@ -48,16 +74,17 @@ export const AtRiskPositionManagementForm = ({ actionSlot }: Props) => {
     const [selectedKey, setSelectedKey] = useState<string | null>(null)
     const { address, chain } = useAccount()
     const config = useConfig()
-    const { isPending, setPending } = useTransaction()
+    const { isPending, setPending, setError } = useTransaction()
     const { writeContractAsync } = useWriteContract()
     const positions = useAtRisk()
 
+    // Key includes asset so positions across assets are uniquely selectable
     const selectedPosition = selectedKey
-        ? positions.find(p => `${p.user}-${p.isLong}` === selectedKey) ?? null
+        ? positions.find(p => `${p.user}-${p.asset.toLowerCase()}-${p.isLong}` === selectedKey) ?? null
         : null
 
     const handleSelect = (p: AtRiskPosition) => {
-        const key = `${p.user}-${p.isLong}`
+        const key = `${p.user}-${p.asset.toLowerCase()}-${p.isLong}`
         setSelectedKey(prev => prev === key ? null : key)
     }
 
@@ -69,12 +96,14 @@ export const AtRiskPositionManagementForm = ({ actionSlot }: Props) => {
                 abi: position_manager_abi,
                 address: tradingManager as `0x${string}`,
                 functionName: "liquidatePosition",
-                args: [selectedPosition.user as `0x${string}`, selectedPosition.isLong],
+                args: [selectedPosition.asset as `0x${string}`, selectedPosition.user as `0x${string}`, selectedPosition.isLong],
                 account: address,
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
             setSelectedKey(null)
+        } catch (err) {
+            setError(parseTransactionError(err))
         } finally {
             setPending(false)
         }
@@ -86,7 +115,7 @@ export const AtRiskPositionManagementForm = ({ actionSlot }: Props) => {
             <DataTable
                 columns={columns}
                 rows={positions}
-                getKey={p => `${p.user}-${p.isLong}`}
+                getKey={p => `${p.user}-${p.asset.toLowerCase()}-${p.isLong}`}
                 selectedKey={selectedKey}
                 onSelect={handleSelect}
                 emptyMessage="No At-Risk Positions"

@@ -1,11 +1,10 @@
 import { useMacros } from "../contexts"
 
 const fmt = (raw: number) => raw.toLocaleString(undefined, { maximumFractionDigits: 2 })
-const fmtRate = (raw: number) => (raw * 100 * 24 * 365).toPrecision(3) + "%/yr"
+const fmtRate = (raw: number) => (raw * 100).toPrecision(3) + "%/hr"
 
 export const MacroStrip = () => {
     const macros = useMacros()
-    // const currentUnitPrice = useTokenPrice()
 
     if (!macros) return <div className="w-full bg-black h-8" />
     //Display OI in Token long and short, borrowing rate per dollar and liquidity reward per dollar
@@ -20,12 +19,6 @@ export const MacroStrip = () => {
         },   
     ]
 
-    // const items_2nd_row = [
-    //     { label: "Max Openable Long", value: `$${fmt(macroComputes.longMaxOpenInToken * Number(currentUnitPrice))}`},
-    //     { label: "Max Openable Short", value: `$${fmt(macroComputes.shortMaxOpenInToken * Number(currentUnitPrice))}` },
-    //     { label: "Effective Liquidity", value: `$${fmt(macroComputes.protocolEffectiveLiquidity)}` },
-    //     { label: "Protocol Level PnL", value: `${macroComputes.protocolLoseMoney? "-" : ""}$${fmt(macroComputes.protocolUnrealizedAbsolutePnl)}` },
-    // ]
     
     return (
         <>
