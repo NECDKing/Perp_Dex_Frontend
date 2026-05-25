@@ -1,5 +1,5 @@
 // need to import and export
-import artifact_deployed_address from '../../../../foundry_perp_margin_trader/deployment/addresses.json'
+import artifact_deployed_address from './addresses.json'
 export const liquidityManager = artifact_deployed_address.liquidityManager
 export const tradingManager = artifact_deployed_address.tradingManager
 export const stablecoin = artifact_deployed_address.stablecoin

@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useEffect } from "react"
 import type { ReactNode } from "react"
-import proxyInfo from "../../../perp_proxy_server/deployment/proxy_server_info.json"
 import { useAsset } from "./AssetContext"
+
+const PROXY_REST_URL = import.meta.env.VITE_PROXY_REST_URL as string
+const PROXY_WS_URL   = import.meta.env.VITE_PROXY_WS_URL   as string
 
 // ── Types (mirrors perp_proxy_server/src/types) ───────────────────────────────
 
@@ -103,14 +105,14 @@ export const ProxyProvider = ({ children }: { children: ReactNode }) => {
         setMacros(null)
 
         // Seed with REST on asset change so UI isn't empty before first WS push
-        fetch(`${proxyInfo.rest}?asset=${selectedAsset.address}`)
+        fetch(`${PROXY_REST_URL}?asset=${selectedAsset.address}`)
             .then(r => r.json())
             .then((state: AssetState) => applyState(state))
             .catch(() => {})
 
         let cancelled = false
         const connect = () => {
-            const ws = new WebSocket(proxyInfo.ws)
+            const ws = new WebSocket(PROXY_WS_URL)
             ws.onopen = () => {
                 ws.send(JSON.stringify({ asset: selectedAsset.address }))
             }

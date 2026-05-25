@@ -13,7 +13,7 @@ export const OracleManipulation = () => {
     const config = useConfig()
     const { selectedAsset } = useAsset()
     const priceFeed = priceFeedByAsset[selectedAsset.address.toLowerCase()]
-    const STEP = BigInt(5 * 10 ** TOKEN_PRECISIONS[selectedAsset.symbol])
+    const STEP = BigInt(5 * 10 ** TOKEN_PRECISIONS[selectedAsset.symbol as keyof typeof TOKEN_PRECISIONS])
 
     const { data: currentPrice, refetch } = useReadContract({
         abi: chainlink_abi,
@@ -37,7 +37,7 @@ export const OracleManipulation = () => {
     }
 
     const price = typeof currentPrice === "bigint"
-        ? Number(currentPrice) / 10 ** TOKEN_PRECISIONS[selectedAsset.symbol]
+        ? Number(currentPrice) / 10 ** TOKEN_PRECISIONS[selectedAsset.symbol as keyof typeof TOKEN_PRECISIONS]
         : null
 
     return (

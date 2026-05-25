@@ -39,7 +39,7 @@ const GET_USER_LIQUIDATIONS_QUERY =
 `
 
 const fetchGql = async (query: string, filter: object): Promise<unknown> => {
-    const res = await fetch('/api/graphql', {
+    const res = await fetch(import.meta.env.VITE_GRAPHQL_URL, {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify({ query, variables: { filter } })
@@ -117,7 +117,7 @@ export const PositionManagementForm = () => {
         setSelected(selected === id ? null : id)
     }
 
-    const invalidatePositions = () => queryClient.invalidateQueries({ queryKey: ['activeUserTradingPositions', address] })
+    const invalidatePositions = () => setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeUserTradingPositions', address] }), parseInt(import.meta.env.VITE_INDEXER_SYNC_DELAY_MS))
 
     const handleAddMargin = async (amount: string) => {
         const usd = parseFloat(amount)
@@ -136,7 +136,7 @@ export const PositionManagementForm = () => {
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
-            await invalidatePositions()
+            invalidatePositions()
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {
@@ -158,7 +158,7 @@ export const PositionManagementForm = () => {
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
-            await invalidatePositions()
+            invalidatePositions()
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {
@@ -180,7 +180,7 @@ export const PositionManagementForm = () => {
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
-            await invalidatePositions()
+            invalidatePositions()
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react"
 import type { ReactNode } from "react"
-import addresses from "../../../foundry_perp_margin_trader/deployment/addresses.json"
+import addresses from "../backend/constants/addresses.json"
 
 // ── Asset list built from deployment JSON ─────────────────────────────────────
 

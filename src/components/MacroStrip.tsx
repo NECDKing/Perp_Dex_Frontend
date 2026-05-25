@@ -22,7 +22,13 @@ export const MacroStrip = () => {
     
     return (
         <>
-        <div className="w-full bg-black text-xs py-1 px-4 flex overflow-x-auto whitespace-nowrap item-center justify-center">
+            <div className="w-full bg-black text-xs py-1 px-4 flex overflow-x-auto whitespace-nowrap item-center justify-center">
+                !!NOTICE!! All position and macro info refreshes on a 60s interval for cost savings on RPC calls :(
+            </div>
+            <div className="w-full bg-black text-xs py-1 px-4 flex overflow-x-auto whitespace-nowrap item-center justify-center">
+                Traders' position info is displayed agonostically while all others (macro included) are asset-sepcific
+            </div>
+            <div className="w-full bg-black text-xs py-1 px-4 flex overflow-x-auto whitespace-nowrap item-center justify-center">
             {items_1st_row.map(({ label, value }) => (
                 <span key={label} className="flex gap-1">
                     <span className="text-zinc-400"> |{label}:</span>

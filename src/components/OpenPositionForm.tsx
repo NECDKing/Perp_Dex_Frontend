@@ -56,7 +56,7 @@ export const OpenPositionForm = () => {
                 chain: chain,
             })
             await waitForTransactionReceipt(config, { hash: openHash })
-            await queryClient.invalidateQueries({ queryKey: ['activeUserTradingPositions', address] })
+            setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeUserTradingPositions', address] }), parseInt(import.meta.env.VITE_INDEXER_SYNC_DELAY_MS))
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {

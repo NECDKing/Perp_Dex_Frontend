@@ -1,12 +1,15 @@
-import type { Config, WriteContractMutateAsync } from "wagmi"
+import type { Config } from "wagmi"
+import type { WriteContractParameters } from "@wagmi/core"
 import type { Chain } from "viem"
 import { readContract, waitForTransactionReceipt } from "@wagmi/core"
 import { stablecoin_abi } from "../abis"
 import { stablecoin, perpState } from "../constants"
 
+type WriteContractAsync = (args: WriteContractParameters) => Promise<`0x${string}`>
+
 export const ensureApproval = async (
     config: Config,
-    writeContractAsync: WriteContractMutateAsync<Config, unknown>,
+    writeContractAsync: WriteContractAsync,
     address: `0x${string}`,
     chain: Chain | undefined,
     amountUsd: number,

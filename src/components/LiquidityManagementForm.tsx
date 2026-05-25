@@ -29,7 +29,7 @@ const GET_WITHDRAWALS = `
 type LiquidityNode = { updatedTokenStaked: number, blockNumber: number }
 
 const fetchGql = async (query: string, filter: object): Promise<LiquidityNode[]> => {
-    const res = await fetch('/api/graphql', {
+    const res = await fetch(import.meta.env.VITE_GRAPHQL_URL, {
         method: "POST",
         headers: { "Content-type": "application/json" },
         body: JSON.stringify({ query, variables: { filter } })
@@ -69,9 +69,10 @@ export const LiquidityManagementForm = () => {
     const macros = useMacros()
     const tokenStaked = useLiquidityPosition(address, selectedAsset.address)
 
-    const invalidateLiquidity = () => queryClient.invalidateQueries({ queryKey: ['liquidityDeposits', address, selectedAsset.address] }).then(() =>
+    const invalidateLiquidity = () => setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['liquidityDeposits', address, selectedAsset.address] })
         queryClient.invalidateQueries({ queryKey: ['liquidityWithdrawals', address, selectedAsset.address] })
-    )
+    }, parseInt(import.meta.env.VITE_INDEXER_SYNC_DELAY_MS))
 
     const handleDeposit = async (amount: string) => {
         const usd = parseFloat(amount)
@@ -89,7 +90,7 @@ export const LiquidityManagementForm = () => {
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
-            await invalidateLiquidity()
+            invalidateLiquidity()
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {
@@ -111,7 +112,7 @@ export const LiquidityManagementForm = () => {
                 chain,
             })
             await waitForTransactionReceipt(config, { hash })
-            await invalidateLiquidity()
+            invalidateLiquidity()
         } catch (err) {
             setError(parseTransactionError(err))
         } finally {

@@ -11,6 +11,73 @@
         "name": "oracle_",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "config_",
+        "type": "tuple",
+        "internalType": "struct ProtocolConfig",
+        "components": [
+          {
+            "name": "minProtocolOutflowCoverageRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "minPositionOutflowCoverageRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "maxProtocolOpenInterestLongRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "maxProtocolOpenInterestShortRatio",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "borrowingScaling",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "balancingScaling",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "fundingRateUpdateInterval",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "liquidationRewardFactor",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "maxLiquidationReward",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "minLiquidationReward",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "maxFundingRate",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "minHoldingPeriod",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
       }
     ],
     "stateMutability": "nonpayable"
@@ -60,6 +127,11 @@
         "name": "marginPosted",
         "type": "uint256",
         "internalType": "uint256"
+      },
+      {
+        "name": "lastOpenedTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -77,6 +149,16 @@
         "name": "oraclePriceFeedAddress",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "heartbeat",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "riskyAdversarialPriceShift",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "outputs": [],
@@ -148,12 +230,17 @@
         "internalType": "int256"
       },
       {
-        "name": "cumulaltiveLiquiudityIndex",
+        "name": "cumulativeLiquidityIndex",
         "type": "int256",
         "internalType": "int256"
       },
       {
         "name": "lastFundingIndiciesUpdateTimestamp",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "riskyAdversarialPriceShift",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -169,74 +256,6 @@
         "name": "",
         "type": "address",
         "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "config",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "minProtocolOutflowCoverageRatio",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "minPositionOutflowCoverageRatio",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "maxProtocolOpenInterestLongRatio",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "maxProtocolOpenInterestShortRatio",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "borrowingScaling",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "balancingScaling",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "fundingRateUpdateInterval",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "riskyAdversarialPriceShift",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "liquidationRewardFactor",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "maxLiquidationReward",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "minLiquidationReward",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "maxFundingRate",
-        "type": "int256",
-        "internalType": "int256"
       }
     ],
     "stateMutability": "view"
@@ -266,72 +285,6 @@
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
-    "name": "getActiveTradingPosition",
-    "inputs": [
-      {
-        "name": "user",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "asset",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "isLong",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "tuple",
-        "internalType": "struct TradingPosition",
-        "components": [
-          {
-            "name": "isLong",
-            "type": "bool",
-            "internalType": "bool"
-          },
-          {
-            "name": "positionInToken",
-            "type": "uint256",
-            "internalType": "uint256"
-          },
-          {
-            "name": "averagePrice",
-            "type": "uint256",
-            "internalType": "uint256"
-          },
-          {
-            "name": "entryBorrowingIndex",
-            "type": "int256",
-            "internalType": "int256"
-          },
-          {
-            "name": "entryBalancingIndex",
-            "type": "int256",
-            "internalType": "int256"
-          },
-          {
-            "name": "accruedCharge",
-            "type": "int256",
-            "internalType": "int256"
-          },
-          {
-            "name": "marginPosted",
-            "type": "uint256",
-            "internalType": "uint256"
-          }
-        ]
-      }
-    ],
-    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -379,11 +332,6 @@
             "internalType": "uint256"
           },
           {
-            "name": "riskyAdversarialPriceShift",
-            "type": "uint256",
-            "internalType": "uint256"
-          },
-          {
             "name": "liquidationRewardFactor",
             "type": "uint256",
             "internalType": "uint256"
@@ -402,6 +350,11 @@
             "name": "maxFundingRate",
             "type": "int256",
             "internalType": "int256"
+          },
+          {
+            "name": "minHoldingPeriod",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ]
       }
@@ -561,12 +514,17 @@
             "internalType": "int256"
           },
           {
-            "name": "cumulaltiveLiquiudityIndex",
+            "name": "cumulativeLiquidityIndex",
             "type": "int256",
             "internalType": "int256"
           },
           {
             "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "riskyAdversarialPriceShift",
             "type": "uint256",
             "internalType": "uint256"
           }
@@ -674,6 +632,82 @@
           },
           {
             "name": "marginPosted",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "lastOpenedTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getTradingPosition",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "asset",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "isLong",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct TradingPosition",
+        "components": [
+          {
+            "name": "isLong",
+            "type": "bool",
+            "internalType": "bool"
+          },
+          {
+            "name": "positionInToken",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "averagePrice",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "entryBorrowingIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "entryBalancingIndex",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "accruedCharge",
+            "type": "int256",
+            "internalType": "int256"
+          },
+          {
+            "name": "marginPosted",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "lastOpenedTimestamp",
             "type": "uint256",
             "internalType": "uint256"
           }
@@ -883,11 +917,6 @@
             "internalType": "uint256"
           },
           {
-            "name": "riskyAdversarialPriceShift",
-            "type": "uint256",
-            "internalType": "uint256"
-          },
-          {
             "name": "liquidationRewardFactor",
             "type": "uint256",
             "internalType": "uint256"
@@ -906,6 +935,11 @@
             "name": "maxFundingRate",
             "type": "int256",
             "internalType": "int256"
+          },
+          {
+            "name": "minHoldingPeriod",
+            "type": "uint256",
+            "internalType": "uint256"
           }
         ]
       }
@@ -976,12 +1010,17 @@
             "internalType": "int256"
           },
           {
-            "name": "cumulaltiveLiquiudityIndex",
+            "name": "cumulativeLiquidityIndex",
             "type": "int256",
             "internalType": "int256"
           },
           {
             "name": "lastFundingIndiciesUpdateTimestamp",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "riskyAdversarialPriceShift",
             "type": "uint256",
             "internalType": "uint256"
           }
@@ -1063,6 +1102,11 @@
           },
           {
             "name": "marginPosted",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "lastOpenedTimestamp",
             "type": "uint256",
             "internalType": "uint256"
           }

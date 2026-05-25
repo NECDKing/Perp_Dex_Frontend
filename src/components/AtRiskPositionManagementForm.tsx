@@ -111,7 +111,9 @@ export const AtRiskPositionManagementForm = ({ actionSlot }: Props) => {
 
     return (
         <div className="flex flex-col w-full gap-4">
+            <div className="flex, flex-row">
             {actionSlot?.({ onLiquidate: handleLiquidate, disabled: isPending || !selectedPosition })}
+            </div>
             <DataTable
                 columns={columns}
                 rows={positions}
