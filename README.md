@@ -1,4 +1,5 @@
 # Perpetual Margin Trader — Frontend
+<img width="2822" height="1346" alt="brave_screenshot_perp-margin-trader-frontend vercel app" src="https://github.com/user-attachments/assets/2ad90219-e319-4cf3-91cb-670a04b78fcc" />
 
 A React + TypeScript frontend for the perpetual margin trading protocol. Connects to the proxy server over WebSocket for live protocol state, queries live indexer for custom user info, and submits transactions directly to the blockchain via the user's wallet.
 
